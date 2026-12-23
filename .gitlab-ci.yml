@@ -10,6 +10,8 @@ include:
       file: '/commit-guard.yml'
     - project: 'kmila-9s/ci-templates'
       file: '/ghdl.yml'
+    - project: 'kmila-9s/ci-templates'
+      file: '/siblings.yml'
 
 stages:
     - test
@@ -22,8 +24,9 @@ variables:
 practice-validator:
     stage: test
     extends: .ghdl-6
+    variables:
+        # The siblings at the layout the ProjectReferences expect (ci-templates/siblings.yml); Core since v3.3.3 N1.
+        SIBLINGS: "Core Parser LibraryCompiler Interpreter TimeMachine Debugger Kmila"
     script:
-        - rm -rf ../Parser ../LibraryCompiler ../Interpreter ../TimeMachine ../Debugger ../App
-        - for r in Parser LibraryCompiler Interpreter TimeMachine Debugger; do git clone --depth 20 "http://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}:8083/${CI_PROJECT_NAMESPACE}/$r.git" ../$r; done
-        - mkdir -p ../App && git clone --depth 20 "http://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}:8083/${CI_PROJECT_NAMESPACE}/Kmila.git" ../App/Kmila
+        - !reference [.clone-siblings, script]
         - dotnet run -c Release -p:TargetFrameworks=net10.0
